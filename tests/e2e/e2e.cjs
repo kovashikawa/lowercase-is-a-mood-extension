@@ -25,12 +25,21 @@ function check(name, ok, detail = '') {
   const { port } = server.address();
   const siteA = `http://127.0.0.1:${port}/`;
   const siteB = `http://localhost:${port}/`;
+  const siteApex = `http://x.test:${port}/`;
+  const siteSubdomain = `http://mobile.x.test:${port}/`;
 
   const userDataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'lcm-e2e-'));
-  const context = await chromium.launchPersistentContext(userDataDir, {
+  // MAP sends the made-up hostnames above to the local server, so one origin can differ from another by subdomain alone.
+  const launch = () => chromium.launchPersistentContext(userDataDir, {
     headless: false,
-    args: [`--disable-extensions-except=${root}`, `--load-extension=${root}`, '--headless=new'],
+    args: [
+      `--disable-extensions-except=${root}`,
+      `--load-extension=${root}`,
+      '--headless=new',
+      '--host-resolver-rules=MAP *.test 127.0.0.1',
+    ],
   });
+  let context = await launch();
 
   try {
     const admin = await context.newPage();
@@ -85,6 +94,19 @@ function check(name, ok, detail = '') {
     const [other] = await open(siteB);
     check('other origin unaffected', (await transform(other, '#h')) === 'none');
 
+    // The listing says x.com and mobile.x.com are separate switches, so a subdomain must not inherit the choice.
+    const [apex, apexTab] = await open(siteApex);
+    check('toggle turns on for the apex domain', (await send({ type: 'toggle' }, apexTab)).enabled === true);
+    check('the apex domain is lowercase', (await transform(apex, '#h')) === 'lowercase');
+    const [subdomain, subdomainTab] = await open(siteSubdomain);
+    check('a subdomain of a switched site is a separate switch', (await transform(subdomain, '#h')) === 'none');
+    await send({ type: 'toggle' }, subdomainTab);
+    check('the subdomain can be switched on by itself', (await transform(subdomain, '#h')) === 'lowercase');
+    check('switching the subdomain leaves the apex domain alone', (await transform(apex, '#h')) === 'lowercase');
+    await send({ type: 'toggle' }, apexTab);
+    await subdomain.waitForTimeout(200);
+    check('switching the apex domain off leaves the subdomain on', (await transform(subdomain, '#h')) === 'lowercase');
+
     const [page2, tab2] = await open(siteA);
     check('second tab starts lowercase', (await transform(page2, '#h')) === 'lowercase');
     await send({ type: 'toggle' }, tab2);
@@ -121,6 +143,26 @@ function check(name, ok, detail = '') {
 
     const granted = await popup.evaluate(() => chrome.permissions.getAll());
     check('granted permissions are storage only', JSON.stringify(granted.permissions) === '["storage"]', JSON.stringify(granted.permissions));
+
+    // The listing says the choice survives a restart, is stored locally, and does not sync.
+    const [beforeRestart, beforeRestartTab] = await open(siteA);
+    if (!(await send({ type: 'getState' }, beforeRestartTab)).enabled) await send({ type: 'toggle' }, beforeRestartTab);
+    check('lowercase is on before the restart', (await transform(beforeRestart, '#h')) === 'lowercase');
+    const areas = await popup.evaluate(async () => ({
+      local: Object.keys(await chrome.storage.local.get(null)),
+      sync: Object.keys(await chrome.storage.sync.get(null)),
+    }));
+    check('the choice is written to local storage', areas.local.length > 0, JSON.stringify(areas.local));
+    check('nothing is written to synced storage', areas.sync.length === 0, JSON.stringify(areas.sync));
+
+    await context.close();
+    context = await launch();
+    const afterRestart = await context.newPage();
+    await afterRestart.goto(siteA);
+    check('the choice survives a browser restart', (await transform(afterRestart, '#h')) === 'lowercase');
+    const untouchedAfterRestart = await context.newPage();
+    await untouchedAfterRestart.goto(siteB);
+    check('a site that was never switched is still untouched after the restart', (await transform(untouchedAfterRestart, '#h')) === 'none');
   } finally {
     await context.close();
     server.close();
