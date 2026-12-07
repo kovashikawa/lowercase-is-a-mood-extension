@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Lowercase Is a Mood",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Show any website in lowercase with one click. Saved per site. CSS-only, open source (MIT), no network requests.",
   "icons": {
     "16": "icons/icon-16.png",
