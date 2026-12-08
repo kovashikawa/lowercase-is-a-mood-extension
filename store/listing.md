@@ -1,40 +1,44 @@
-# Chrome Web Store listing: Lowercase Is a Mood v1.0.0
+# Chrome Web Store listing: Lowercase Is a Mood v1.0.1
 
 Paste each block into the matching field of the developer dashboard.
+
+The summary is not a dashboard field: it is `description` in `manifest.json`, so changing it needs a new package and a version bump. Everything else on this page is edited in the dashboard, and a listing or category edit is submitted for review like any other update.
 
 ## Store listing tab
 
 **Name**
 Lowercase Is a Mood
 
-**Summary** (manifest description, 46 of 132 characters)
-A display-only lowercase switch for each site.
+**Summary** (`description` in `manifest.json`, 111 of 132 characters)
+Show any website in lowercase with one click. Saved per site. CSS-only, open source (MIT), no network requests.
 
 **Category**
-Fun
+Accessibility (currently Just for Fun)
 
 **Language**
 English
 
 **Description**
-I made this because some pages shout. Titles, buttons and menus in capitals pull your eye before you have read a word. Lowercase Is a Mood puts a single a/A switch in your toolbar. Click it and the current site renders in lowercase. Click again and the original case is back.
+Lowercase Is a Mood is a Chrome extension that shows the website you are on in lowercase. Click the a/A switch in the toolbar and all the text on the current site renders in lowercase; click again and the original case is back. The choice is saved per site, so that site stays lowercase on reload and in new tabs, and every other site is untouched.
+
+It is display-only. One CSS rule (text-transform: lowercase) is applied to the page at document start, so there is no flash of uppercase and nothing on the page is rewritten. What you type into a field is sent exactly as you typed it. Copying text keeps the original case.
+
+Open source under MIT, 14 KiB, no build step, no dependencies. No network requests, no analytics, no accounts, no remote code. The only thing stored is one on/off value per site in Chrome's local storage on your device. Every release is built in public CI, and the zip on GitHub carries a signed build provenance attestation: https://github.com/kovashikawa/lowercase-is-a-mood-extension
+
+Why: some pages shout. Titles, buttons and menus in capitals pull your eye before you have read a word. Lowercase is quieter.
 
 How it works
-- Open the popup and click a/A. The bold letter is the active mode: a for lowercase, A for original case.
-- The choice is saved per site, so that site stays lowercase on reload and in new tabs, and other sites are untouched.
-- It changes how text is displayed with one CSS rule. It does not rewrite page text, form values, or page source.
-
-Privacy
-- No network requests, no analytics, no accounts, no remote code.
-- The only thing stored is one on/off value per site, in your browser's local storage on your device.
-- The code is public and small, and every release is built in public CI with a signed build provenance attestation: https://github.com/kovashikawa/lowercase-is-a-mood-extension
+- Click the toolbar icon, then a/A. The bold letter is the active mode: a for lowercase, A for original case.
+- Per site means per origin: x.com and mobile.x.com are separate switches.
+- The setting survives a browser restart. It is stored locally and does not sync to other devices.
+- Pages that were open before you installed it need one reload. The popup says so.
 
 Good to know
 - It lowercases everything on the page, including code and acronyms. That is the mood.
 - Chrome does not let extensions change its internal pages or the Web Store, and some embedded or shadow DOM content cannot be changed.
-- Pages that were open before you installed it need one reload.
+- Chrome asks for access to all websites because the extension must load its small CSS and script on pages before you toggle them. It never sends anything anywhere.
 
-Support: dev@kovashikawa.com
+Compared with writing the rule yourself in a user-style manager: same CSS, same timing, one click, and the per-site memory is built in. If you want other CSS changes too, a user-style manager is the better tool.
 
 **Screenshots** (1280x800, 24-bit PNG, no alpha; upload in this order)
 1. `screenshot-1280x800.png` — the same page in original case and in lowercase, with the popup in each state.
@@ -87,7 +91,23 @@ https://github.com/kovashikawa/lowercase-is-a-mood-extension/blob/main/PRIVACY.m
 ## Distribution tab
 
 **Visibility**
-Public. Unlisted is the option if you want a link-only first release.
+Public.
 
 **Upload**
-Use the zip attached to the v1.0.0 GitHub Release, not a local build, so the store copy traces to the attested build.
+Use the zip attached to the v1.0.1 GitHub Release, not a local build, so the store copy traces to the attested build. Once Verified CRX Uploads is on, upload the signed CRX built from that zip; see CONTRIBUTING.
+
+## Where the facts come from
+
+Checked so a reviewer or an auditor can re-derive every claim.
+
+| Claim | Source |
+|---|---|
+| per origin, x.com and mobile.x.com are separate switches | `location.origin` is the storage key in `content.js`, and `npm run e2e` toggles `x.test` and `mobile.x.test` independently |
+| survives a browser restart, stored locally, does not sync | `npm run e2e` relaunches the same profile and checks the value is in `chrome.storage.local` with nothing in `chrome.storage.sync` |
+| display-only, nothing rewritten, typing and copying keep their case | `content.css` is one `text-transform` rule; the e2e run checks inputs, textareas and contenteditable are untransformed and the source text is unchanged |
+| no flash of uppercase | `run_at: document_start` in `manifest.json` |
+| 14 KiB | the Size field the store shows for the published item (14.25 KiB on 2026-12-07). The GitHub zip is smaller, 11.2 KiB, because the store repacks and re-signs what it distributes |
+| no network requests, no remote code | the banned-API test in `tests/manifest.test.cjs` |
+| one on/off value per site | the storage key in `content.js`, one boolean per origin |
+| MIT, no dependencies, no build step | `LICENSE`, and `package.json` ships nothing but dev tooling |
+| built in public CI with an attestation | `.github/workflows/release.yml`, verifiable with `gh attestation verify` |
