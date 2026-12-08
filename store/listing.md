@@ -54,7 +54,7 @@ Compared with writing the rule yourself in a user-style manager: same CSS, same 
 Every image is a composed mockup, not a browser capture. Regenerate them with `node store/render.mjs` (needs `npm ci` for Playwright and `uv` for Pillow); the HTML sources sit next to the PNGs.
 
 **Promotional video**
-YouTube link field. `store/demo-<date>.mp4` is the real screen recording of the pinned icon, the popup and the content script; upload it as private, then paste the URL here.
+Optional YouTube link field: https://youtu.be/GwMf4hCyZHw, the published screen recording of the pinned icon, the popup and the content script. The raw recording is kept outside this repo, since the field takes a link and the file would stay in git history for good.
 
 **Homepage URL**
 https://github.com/kovashikawa/lowercase-is-a-mood-extension
