@@ -13,7 +13,7 @@ Lowercase Is a Mood
 Show any website in lowercase with one click. Saved per site. CSS-only, open source (MIT), no network requests.
 
 **Category**
-Accessibility (currently Just for Fun)
+Functionality & UI (was Just for Fun; submitted with 1.0.1 on 2026-12-08)
 
 **Language**
 English
