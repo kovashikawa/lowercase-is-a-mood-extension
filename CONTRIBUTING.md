@@ -1,6 +1,6 @@
 # Contributing
 
-This extension is deliberately tiny: plain JavaScript, Manifest V3, no dependencies, no build step. It only changes CSS presentation and makes no network requests. Changes should keep it that way.
+This extension is deliberately tiny: plain JavaScript, Manifest V3, no dependencies, no build step. It only changes CSS presentation and makes no network requests. Changes should keep it that way. By participating you agree to the [Code of Conduct](CODE_OF_CONDUCT.md).
 
 ## Setup
 

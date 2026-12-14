@@ -1,0 +1,34 @@
+name: Bug report
+description: The extension did something wrong on a page.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Security problems go to dev@kovashikawa.com, not a public issue. See SECURITY.md.
+        Do not paste page text you would not share publicly.
+  - type: input
+    id: site
+    attributes:
+      label: Site
+      description: Page address, or a description if you cannot share it.
+    validations:
+      required: true
+  - type: input
+    id: versions
+    attributes:
+      label: Chrome version and extension version
+    validations:
+      required: true
+  - type: textarea
+    id: happened
+    attributes:
+      label: What happened
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected
+    validations:
+      required: true
