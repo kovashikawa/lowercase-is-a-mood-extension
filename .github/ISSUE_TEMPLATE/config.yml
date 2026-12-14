@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Security vulnerability
+    url: https://github.com/kovashikawa/lowercase-is-a-mood-extension/security/policy
+    about: Report security problems by email, not in a public issue.
